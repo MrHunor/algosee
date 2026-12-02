@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // tile values sent to the backend (matches the tool buttons):
-    // -1 = wall, 1 = default, 5 = hard. 0 is NOT allowed for A*.
+    // -1 = wall, 1 = default, 5 = hard. (0 is NOT allowed for A*)
     // Unweighted algos get the same map, backend treats -1 as blocked.
     const TILE_WALL = -1;
     const TILE_DEFAULT = 1;
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let animationSpeed = 200;
     let isCancelled = false;
-    let currentTool = 'wall'; // 'wall', 'cost-1', 'cost-5' 
+    let currentTool = 'wall'; //see "TILE_..."!
 
     // 3.tool selct listener
     document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. web audio api 
+    // 4. web audio stuffies
     let audioCtx = null;
     function playTone(frequency) {
         if (!audioCtx) {
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 cell.addEventListener('mousedown', () => {
                     isMouseDown = true;
 
-                    // grab start/goal instead of drawing (not while an algorithm is running)
+                    // grab start/goal instead of drawing (never while an algorithm is running)
                     if (startBtn && !startBtn.disabled) {
                         if (r === startPos.r && c === startPos.c) { dragging = 'start'; clearVisualization(); return; }
                         if (r === goalPos.r && c === goalPos.c) { dragging = 'goal'; clearVisualization(); return; }
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!cell) return;
 
         cell.classList.remove('wall', 'cost-5');
-
+        //Again, for Wall Handling, see "TILE_..."
         if (currentTool === 'wall') {
         cell.classList.add('wall');
         grid[r][c] = TILE_WALL;
@@ -318,8 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let a = 0; a < source.length; a++) {
             for (let b = 0; b < source[a].length; b++) {
                 const value = source[a][b];
-                                // unexplored = -1 (BFS/DFS/BiBFS), INT_MAX = 2147483647 (main backend)
-                // or uint64 max ~1.8e19 (development backend)
+                                // unexplored = -1 (BFS/DFS/BiBFS), INT_MAX = 2147483647 see src)
+                // or uint64 max ~1.8e19 (see src)
                 if (value < 0 || value >= 2147483647) continue;
                 cells.push({ r: transposed ? b : a, c: transposed ? a : b, order: value });
             }

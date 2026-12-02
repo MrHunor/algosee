@@ -110,7 +110,7 @@ main,
     text-decoration: none;
     color: inherit;
 }
-
+/* ---FOR "algo.html"
 /* layout for detail-view */
 .algo-detail-container {
     display: flex;
@@ -210,7 +210,7 @@ main,
     }
 }
 
-/* visualizer layout */
+/* FOR sorting "visualizer.html"*/
 .visualizer-container {
     max-width: 900px;
     margin: 2rem auto;
@@ -515,7 +515,7 @@ footer a:hover {
     }
 }
 
-/* TOOL SELECTION & COST TILES & NEW UTILITY CLASSES FOR CLEAN HTML */
+/* TOOL SELECTION & COST TILES (Sorting Vis update) */
 .tool-btn.active {
     background-color: #3b82f6;
     color: #ffffff;
