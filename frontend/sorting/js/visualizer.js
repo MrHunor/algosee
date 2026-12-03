@@ -15,7 +15,12 @@ const algoNames = {
     selection: "SelectionSort",
     merge: "MergeSort",
     bubble: "BubbleSort",
-    counting: "counting"
+    counting: "CountingSort",
+    quick: "QuickSort",
+    heap: "HeapSort",
+    cycle: "CycleSort",
+    radix: "RadixSort",
+    intro: "IntroSort"
 };
 document.getElementById('algo-title').innerText = algoNames[algoKey] || "Visualization";
 

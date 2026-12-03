@@ -10,7 +10,8 @@ const algoKey = urlParams.get('algo') || 'bubble';
 const backendBase = getBackendBase();
 
 // display names
-const imageAlgoNames = {
+
+const algoNames = {
     bogo: "BogoSort",
     miracle: "MiracleSort",
     selection: "SelectionSort",
@@ -18,6 +19,7 @@ const imageAlgoNames = {
     bubble: "BubbleSort",
     counting: "CountingSort",
     quick: "QuickSort",
+    heap: "HeapSort",
     cycle: "CycleSort",
     radix: "RadixSort",
     intro: "IntroSort"
