@@ -69,12 +69,12 @@ function playTone(frequency) {
 }
 // --------------------
 
-// BogoSort Limit
+// BogoSort Limiting 
 if (algoKey1 === 'bogo' || algoKey2 === 'bogo') {
-    arraySize = 10;
+    arraySize = 8;
     if (sizeSlider) {
-        sizeSlider.max = 10;
-        sizeSlider.value = 10;
+        sizeSlider.max = 8;
+        sizeSlider.value = 8;
     }
 }
 

@@ -2,7 +2,6 @@
  * Copyright (C) 2026 MrHunor, siryanni
  * LICENSE:GNU General Public License v3 (GPLv3)
  */
-//note to self: CycleSort still not working 
 // read URL-parameters (choose backend function+information displayed)
 const urlParams = new URLSearchParams(window.location.search);
 const algoKey = urlParams.get('algo') || 'selection';
@@ -16,7 +15,12 @@ const algoNames = {
     selection: "SelectionSort",
     merge: "MergeSort",
     bubble: "BubbleSort",
-    counting: "counting"
+    counting: "CountingSort",
+    quick: "QuickSort",
+    heap: "HeapSort",
+    cycle: "CycleSort",
+    radix: "RadixSort",
+    intro: "IntroSort"
 };
 document.getElementById('algo-title').innerText = algoNames[algoKey] || "Visualization";
 
