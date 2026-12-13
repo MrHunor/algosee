@@ -3,7 +3,7 @@
   LICENSE:GNU General Public License v3 (GPLv3)
 -->
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -191,9 +191,21 @@
         wikiLinkElement.href = data.wikiUrl;
         wikiLinkElement.innerText = "Wikipedia";
 
+        // algorithms the backend doesn't implement yet -> no visualization
+        const COMING_SOON = ['miracle'];
+
+        function disableStartButton() {
+            const btn = document.getElementById('visualizer-link');
+            btn.removeAttribute('href');
+            btn.classList.add('disabled');
+            btn.setAttribute('aria-disabled', 'true');
+            btn.querySelector('span').innerText = 'coming soon';
+        }
+
         function updateVisualizerLink() {
-        const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
-        document.getElementById('visualizer-link').href = `../loading.html?dir=sorting&algo=${algoKey}&server=${selectedServer}`;
+            if (COMING_SOON.includes(algoKey)) { disableStartButton(); return; }
+            const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
+            document.getElementById('visualizer-link').href = `../loading.html?dir=sorting&algo=${algoKey}&server=${selectedServer}`;
         }
 
         document.querySelectorAll('input[name="server-target"]').forEach(input => {

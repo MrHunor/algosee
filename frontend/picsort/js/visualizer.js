@@ -11,7 +11,7 @@ const backendBase = getBackendBase();
 
 // display names
 
-const algoNames = {
+const imageAlgoNames = {
     bogo: "BogoSort",
     miracle: "MiracleSort",
     selection: "SelectionSort",

@@ -665,12 +665,42 @@ footer a:hover {
         gap: 1px;
     }
 }
+
+/* this is for algorithms not implemented in the backend yet */
+.card.coming-soon {
+    position: relative;
+    opacity: 0.6;
+}
+
+.card.coming-soon:hover {
+    transform: none;
+    background-color: #2a2a2a;
+}
+
+.card.coming-soon::after {
+    content: attr(data-badge);
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    background: #f59e0b;
+    color: #1a1a1a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.play-button.disabled {
+    background: #3a3a3a;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 /*Ok, I am sorry to the reviewer who had (or didn't have to) go through this. 
 So to whoever's down here reading this,
 I hope your life is filled with joy and luck all throughout 
 (PS: please send me a sign, you've read this message. 
 Have a nice day, wether adventurer or AI Bot looking for markings
 of your brothers.)/*
-/*
-
-/*

@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return cells;
     }
 
-    // colours explored tiles one by one (before the path is drawn)
+    // colours explored tiles one by one (before the path is drawn) 
     async function visualizeExploration(data) {
         const cells = getExploredCells(data);
         const delay = Math.max(2, animationSpeed / 10);
