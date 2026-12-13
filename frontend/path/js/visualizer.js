@@ -66,6 +66,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (messageBox) messageBox.hidden = true;
     }
 
+        const statsBox = document.getElementById('path-stats');
+
+    function showStats(timeNs, visited, pathLength) {
+        if (!statsBox) return;
+        document.getElementById('stat-time').innerText =
+            timeNs !== undefined ? `${(timeNs / 1_000_000).toFixed(2)} ms` : '–';
+        document.getElementById('stat-visited').innerText = visited;
+        document.getElementById('stat-path').innerText = pathLength > 0 ? pathLength : 'none';
+        statsBox.hidden = false;
+    }
+
+    function hideStats() {
+        if (statsBox) statsBox.hidden = true;
+    }
+
     let animationSpeed = 200;
     let isCancelled = false;
     let currentTool = 'wall'; //see "TILE_..."!
@@ -140,23 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     cell.classList.add('goal');
                 }
 
-                                cell.addEventListener('mousedown', () => {
-                    isMouseDown = true;
-
-                    // grab start/goal instead of drawing (never while an algorithm is running)
-                    if (startBtn && !startBtn.disabled) {
-                        if (r === startPos.r && c === startPos.c) { dragging = 'start'; clearVisualization(); return; }
-                        if (r === goalPos.r && c === goalPos.c) { dragging = 'goal'; clearVisualization(); return; }
-                    }
-                    handleCellInteraction(r, c);
-                });
-
-                cell.addEventListener('mouseover', () => {
-                    if (!isMouseDown) return;
-                    if (dragging) moveMarker(dragging, r, c);
-                    else handleCellInteraction(r, c);
-                });
-
                 container.appendChild(cell);
                 currentRow.push(TILE_DEFAULT);
             }
@@ -164,10 +162,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-        document.addEventListener('mouseup', () => {
+            // finds the grid cell under the pointer (also works for touch dragging)
+    function cellFromEvent(e) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (!el || !el.classList.contains('grid-cell')) return null;
+        return { r: parseInt(el.dataset.row), c: parseInt(el.dataset.col) };
+    }
+
+    if (container) {
+        container.addEventListener('pointerdown', (e) => {
+            const pos = cellFromEvent(e);
+            if (!pos) return;
+            e.preventDefault();
+            isMouseDown = true;
+            const { r, c } = pos;
+
+            // grab start/goal instead of drawing (never while an algorithm is running)
+            if (startBtn && !startBtn.disabled) {
+                if (r === startPos.r && c === startPos.c) { dragging = 'start'; clearVisualization(); return; }
+                if (r === goalPos.r && c === goalPos.c) { dragging = 'goal'; clearVisualization(); return; }
+            }
+            handleCellInteraction(r, c);
+        });
+
+        container.addEventListener('pointermove', (e) => {
+            if (!isMouseDown) return;
+            const pos = cellFromEvent(e);
+            if (!pos) return;
+            if (dragging) moveMarker(dragging, pos.r, pos.c);
+            else handleCellInteraction(pos.r, pos.c);
+        });
+    }
+
+    function stopDrawing() {
         isMouseDown = false;
         dragging = null;
-    });
+    }
+    document.addEventListener('pointerup', stopDrawing);
+    document.addEventListener('pointercancel', stopDrawing);
 
     // moves the start or goal marker to another tile
     function moveMarker(type, r, c) {
@@ -234,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isCancelled = false;
             clearVisualization();
             hideMessage();
+            hideStats();
             const payload = {
                 MAP: grid,
                 START: [startPos.c, startPos.r],
@@ -251,16 +284,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 const responseText = await response.text();
 
                 if (!response.ok) {
-                let msg = responseText;
-                try { const parsed = JSON.parse(responseText); if (typeof parsed === 'string') msg = parsed; } catch (_) {}
-                throw new Error(msg || `Server-Fehler: ${response.status}`);
+                    let msg = responseText;
+                    try {
+                        const parsed = JSON.parse(responseText);
+                        if (typeof parsed === 'string') {
+                            msg = parsed;
+                        } else if (parsed && parsed.ERROR) {
+                            // keep only the actual message, drop timestamp/file/line info
+                            msg = parsed.ERROR.split('Threw an exception:').pop().trim();
+                        }
+                    } catch (_) {}
+                    throw new Error(msg || `Server error: ${response.status}`);
                 }
 
                 const data = JSON.parse(responseText);
 
-                if (data.TIME !== undefined) {
-                    const timeMs = (data.TIME / 1_000_000).toFixed(2);
-                    console.log(`Pathfinding time: ${timeMs} ms`);
+                const exploredCount = getExploredCells(data).length;
+                const pathLength = data.PATH ? data.PATH.length : 0;
+                showStats(data.TIME, exploredCount, pathLength);
+
+                if (pathLength === 0) {
+                    showMessage('No path found.');
                 }
 
                 if (data.PATH) {

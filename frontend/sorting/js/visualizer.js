@@ -284,7 +284,7 @@ async function visualizeCountingBatch(countingBatch, speed) {
 //run asap 
 startBtn.addEventListener('click', async () => {
     if (algoKey === 'bogo' && array.length > 10) {
-        alert("Bogo is capped at 10 Arrays (our server's boutta blow)");
+        showNotice("Bogo is capped at 10 Arrays (our server's boutta blow)");
         return;
     }
 
@@ -399,7 +399,7 @@ startBtn.addEventListener('click', async () => {
 
     } catch (error) {
         console.error("Connection-Error:", error);
-        alert(error.message);
+        showNotice(error.message);
     } finally {
         startBtn.disabled = false;
         resetBtn.disabled = false;

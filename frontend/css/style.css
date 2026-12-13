@@ -698,6 +698,59 @@ footer a:hover {
     pointer-events: none;
 }
 
+/* pathfinding stats */
+.path-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.path-stats[hidden] {
+    display: none;
+}
+
+.path-stats strong {
+    color: #ffffff;
+}
+
+.path-grid {
+    touch-action: none;   /* no page scrolling while drawing on the grid */
+    user-select: none;
+}
+
+/* toast notice (replaces alert()) */
+.notice {
+    position: fixed;
+    left: 50%;
+    bottom: 2rem;
+    transform: translate(-50%, 1rem);
+    max-width: min(90vw, 600px);
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    background-color: #2a1212;
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 0.95rem;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+
+.notice.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice {
+        transition: none;
+    }
+}
 /*Ok, I am sorry to the reviewer who had (or didn't have to) go through this. 
 So to whoever's down here reading this,
 I hope your life is filled with joy and luck all throughout 

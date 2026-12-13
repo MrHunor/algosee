@@ -66,7 +66,7 @@
             </div>
         </div>
     </main>
-
+    <script src="../notify.js"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const algoKey = urlParams.get('algo') || 'bogo';
@@ -168,7 +168,7 @@
             const selectedAlgo2 = compareSelect.value;
             const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
             if (!selectedAlgo2) {
-                alert("Please choose an algorithm to compare");
+                showNotice("Please choose an algorithm to compare");
                 return;
             }
 

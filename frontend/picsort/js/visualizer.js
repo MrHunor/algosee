@@ -87,7 +87,7 @@ imageUpload.addEventListener('change', (e) => {
     };
     img.onerror = () => {
         URL.revokeObjectURL(url);
-        alert("Could not load this file as an image.");
+        showNotice("Could not load this file as an image.");
     };
     img.src = url;
 });
@@ -121,7 +121,7 @@ stopBtn.addEventListener('click', () => {
 // start button (sends picture to server, collects the NDJSON stream, then animates)
 startBtn.addEventListener('click', async () => {
     if (!uploadedImage) {
-        alert("Please upload an image first!");
+        showNotice("Please upload an image first!");
         return;
     }
 
@@ -201,7 +201,7 @@ startBtn.addEventListener('click', async () => {
             // stopped by the user, nothing to report
         } else {
             console.error("Connection-Error:", error);
-            alert(error.message);
+            showNotice(error.message);
         }
     } finally {
         abortController = null;
