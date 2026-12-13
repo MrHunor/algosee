@@ -751,6 +751,28 @@ footer a:hover {
         transition: none;
     }
 }
+
+/* pathfinding page has more controls than the sorting page, so the header wraps */
+.path-page {
+    max-width: 1000px;
+}
+
+@media (min-width: 769px) {
+    .path-page .visualizer-header {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 1.5rem 2rem;
+    }
+
+    .path-page .visualizer-header h2 {
+        flex: 1 1 100%;   /* title gets its own row */
+        margin: 0;
+    }
+
+    .path-page .controls {
+        flex-wrap: wrap;
+    }
+}
 /*Ok, I am sorry to the reviewer who had (or didn't have to) go through this. 
 So to whoever's down here reading this,
 I hope your life is filled with joy and luck all throughout 

@@ -249,6 +249,97 @@ document.addEventListener('DOMContentLoaded', () => {
         resetBtn.addEventListener('click', generateGrid);
     }
 
+        // ---------- random walls & maze ----------
+    const randomBtn = document.getElementById('random-btn');
+    const mazeBtn = document.getElementById('maze-btn');
+
+    function isMarker(r, c) {
+        return (r === startPos.r && c === startPos.c) || (r === goalPos.r && c === goalPos.c);
+    }
+
+    // sets one tile (wall or passable) including its colour
+    function setTile(r, c, value) {
+        const cell = document.querySelector(`[data-row='${r}'][data-col='${c}']`);
+        if (!cell) return;
+        cell.classList.remove('wall', 'cost-5', 'visited', 'path');
+        if (value === TILE_WALL) cell.classList.add('wall');
+        grid[r][c] = value;
+    }
+
+    function generateRandomWalls() {
+        if (startBtn && startBtn.disabled) return;   // not while an algorithm is running
+        hideMessage();
+        hideStats();
+        generateGrid();
+
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!isMarker(r, c) && Math.random() < 0.25) setTile(r, c, TILE_WALL);
+            }
+        }
+    }
+
+    function generateMaze() {
+        if (startBtn && startBtn.disabled) return;   // not while an algorithm is running
+        hideMessage();
+        hideStats();
+
+        // a maze only has passages on odd rows/columns, so move start and goal onto them
+        const snap = v => (v % 2 === 1 ? v : Math.max(v - 1, 1));
+        startPos.r = snap(startPos.r);
+        startPos.c = snap(startPos.c);
+        goalPos.r = snap(goalPos.r);
+        goalPos.c = snap(goalPos.c);
+        if (startPos.r === goalPos.r && startPos.c === goalPos.c) {
+            startPos.r = 1;
+            startPos.c = 1;
+            goalPos.r = ROWS - 2;
+            goalPos.c = COLS - 2;
+        }
+
+        generateGrid();
+
+        // 1. everything is a wall
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!isMarker(r, c)) setTile(r, c, TILE_WALL);
+            }
+        }
+
+        // 2. carve passages (randomized depth-first search, starting at the start tile)
+        const seen = new Set([`${startPos.r},${startPos.c}`]);
+        const stack = [[startPos.r, startPos.c]];
+        const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+
+        while (stack.length > 0) {
+            const [r, c] = stack[stack.length - 1];
+            const options = dirs
+                .map(([dr, dc]) => [r + dr, c + dc, dr / 2, dc / 2])
+                .filter(([nr, nc]) => nr >= 1 && nr <= ROWS - 2 && nc >= 1 && nc <= COLS - 2 && !seen.has(`${nr},${nc}`));
+
+            if (options.length === 0) { stack.pop(); continue; }
+
+            const [nr, nc, hr, hc] = options[Math.floor(Math.random() * options.length)];
+            setTile(r + hr, c + hc, TILE_DEFAULT);   // the wall between the two cells
+            setTile(nr, nc, TILE_DEFAULT);
+            seen.add(`${nr},${nc}`);
+            stack.push([nr, nc]);
+        }
+
+        // 3. open a few extra walls, so there are loops and several possible routes
+        for (let r = 1; r < ROWS - 1; r++) {
+            for (let c = 1; c < COLS - 1; c++) {
+                const betweenPassages = (r % 2) !== (c % 2);
+                if (betweenPassages && grid[r][c] === TILE_WALL && Math.random() < 0.08) {
+                    setTile(r, c, TILE_DEFAULT);
+                }
+            }
+        }
+    }
+
+    if (randomBtn) randomBtn.addEventListener('click', generateRandomWalls);
+    if (mazeBtn) mazeBtn.addEventListener('click', generateMaze);
+
     // instantly generate grid
     generateGrid();
 
