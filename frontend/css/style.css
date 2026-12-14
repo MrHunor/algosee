@@ -773,6 +773,21 @@ footer a:hover {
         flex-wrap: wrap;
     }
 }
+
+.size-select {
+    background-color: #262626;
+    color: #cbd5e1;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.size-select:hover {
+    background-color: #333333;
+}
 /*Ok, I am sorry to the reviewer who had (or didn't have to) go through this. 
 So to whoever's down here reading this,
 I hope your life is filled with joy and luck all throughout 

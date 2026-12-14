@@ -128,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 7.grid config and generation 
-    const ROWS = 15;
-    const COLS = 25;
+    let ROWS = 15;
+    let COLS = 25;
     let grid = [];
     let startPos = { r: 7, c: 4 };
     let goalPos = { r: 7, c: 20 };
@@ -336,9 +336,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
-
     if (randomBtn) randomBtn.addEventListener('click', generateRandomWalls);
     if (mazeBtn) mazeBtn.addEventListener('click', generateMaze);
+
+        // ---------- grid size ----------
+    const sizeSelect = document.getElementById('size-select');
+    let currentSize = '15x25';
+
+    if (sizeSelect) {
+        sizeSelect.value = currentSize;   // browsers sometimes remember the old choice on reload
+
+        sizeSelect.addEventListener('change', () => {
+            if (startBtn && startBtn.disabled) {   // not while an algorithm is running
+                sizeSelect.value = currentSize;
+                return;
+            }
+            const [rows, cols] = sizeSelect.value.split('x').map(Number);
+            currentSize = sizeSelect.value;
+            ROWS = rows;
+            COLS = cols;
+
+            // start and goal go back to the middle row
+            startPos.r = goalPos.r = Math.floor(ROWS / 2);
+            startPos.c = 4;
+            goalPos.c = COLS - 5;
+
+            hideMessage();
+            hideStats();
+            generateGrid();
+        });
+    }
 
     // instantly generate grid
     generateGrid();
