@@ -30,6 +30,23 @@
                 <span>start visualization</span>
             </a>
 
+            <!-- Comparison section -->
+            <div class="compare-section compare-box-layout">
+                <label for="compare-select" class="compare-label-text">
+                    compare with:
+                </label>
+
+                <select id="compare-select"
+                        class="compare-select-dropdown cursor-pointer">
+                    <!-- Dynamic options -->
+                </select>
+
+                <button id="compare-btn"
+                        class="play-button compare-action-btn">
+                    <span>Start Comparison</span>
+                </button>
+            </div>
+
             <h2 id="algo-name" class="algo-main-title">loading...</h2>
         </div>
 
@@ -57,7 +74,7 @@
             </div>
         </div>
     </main>
- 
+   <script src="../notify.js"></script>
    <script>
         const urlParams = new URLSearchParams(window.location.search);
         const algoKey = urlParams.get('algo') || 'bogo';
@@ -135,6 +152,40 @@
             }
         };
 
+        
+// algorithms the backend doesn't implement yet -> no visualization
+        const COMING_SOON = ['jps', 'ds', 'fw'];
+
+        // Comparison mode logic
+        const compareSelect = document.getElementById('compare-select');
+        const compareBtn = document.getElementById('compare-btn');
+
+        for (const [key, algoData] of Object.entries(algoDatabase)) {
+            if (key !== algoKey && !COMING_SOON.includes(key)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.innerText = algoData.name;
+                compareSelect.appendChild(option);
+            }
+        }
+
+        compareBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+
+            const selectedAlgo2 = compareSelect.value;
+            const selectedServer = document.querySelector(
+                'input[name="server-target"]:checked'
+            ).value;
+
+            if (!selectedAlgo2) {
+                showNotice("Please choose an algorithm to compare");
+                return;
+            }
+
+            window.location.href =
+                `compare.html?algo1=${algoKey}&algo2=${selectedAlgo2}&server=${selectedServer}`;
+        });
+
         const data = algoDatabase[algoKey] || {
             name: "unknown algorithm",
             description: "No Details for this Algorithm",
@@ -151,8 +202,8 @@
         wikiLinkElement.href = data.wikiUrl;
         wikiLinkElement.innerText = "Wikipedia";
 
-        // algorithms the backend doesn't implement yet -> no visualization
-        const COMING_SOON = ['jps', 'ds', 'fw'];
+
+        
 
         function disableStartButton() {
             const btn = document.getElementById('visualizer-link');
