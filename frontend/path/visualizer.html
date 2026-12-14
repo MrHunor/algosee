@@ -4,7 +4,7 @@
 -->
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +16,7 @@
         <a href="index.html" class="logo-link"><h1 class="logo">AlgoSee - Pathfinding</h1></a>
     </header>
 
-<main class="visualizer-container">
+<main class="visualizer-container path-page">
     <div class="visualizer-header">
         <h2 id="algo-title">loading...</h2>
         
@@ -39,6 +39,15 @@
                 <button type="button" class="control-btn secondary tool-btn" data-tool="cost-5">hard (5)</button>
             </div>
 
+            <!-- Grid size -->
+            <div class="tool-selector-box">
+                <label for="size-select" class="tool-selector-label">Size:</label>
+                <select id="size-select" class="size-select" autocomplete="off">
+                    <option value="9x15">small</option>
+                    <option value="15x25" selected>medium</option>
+                    <option value="21x35">large</option>
+                </select>
+            </div>
         </div>
 
         <!-- Action Buttons -->
@@ -46,12 +55,19 @@
             <button id="start-btn" class="control-btn primary">start pathfinding</button>
             <button id="stop-btn" class="control-btn secondary" disabled>stop</button>
             <button id="reset-btn" class="control-btn secondary">reset grid</button>
+            <button id="random-btn" class="control-btn secondary">random walls</button>
+            <button id="maze-btn" class="control-btn secondary">maze</button>
         </div>
     </div>
 
      <!-- adjustable grid -->
         <div id="path-grid" class="path-grid"></div>
         <p id="path-message" class="path-message" hidden></p>
+        <div id="path-stats" class="path-stats" hidden>
+            <span>Server time: <strong id="stat-time">–</strong></span>
+            <span>Visited tiles: <strong id="stat-visited">–</strong></span>
+            <span>Path length: <strong id="stat-path">–</strong></span>
+        </div>
 </main>
 <script src="../config.js"></script>
 <script src="js/visualizer.js" defer></script>

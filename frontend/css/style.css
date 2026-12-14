@@ -110,7 +110,7 @@ main,
     text-decoration: none;
     color: inherit;
 }
-
+/* ---FOR "algo.html"
 /* layout for detail-view */
 .algo-detail-container {
     display: flex;
@@ -210,7 +210,7 @@ main,
     }
 }
 
-/* visualizer layout */
+/* FOR sorting "visualizer.html"*/
 .visualizer-container {
     max-width: 900px;
     margin: 2rem auto;
@@ -515,7 +515,7 @@ footer a:hover {
     }
 }
 
-/* TOOL SELECTION & COST TILES & NEW UTILITY CLASSES FOR CLEAN HTML */
+/* TOOL SELECTION & COST TILES (Sorting Vis update) */
 .tool-btn.active {
     background-color: #3b82f6;
     color: #ffffff;
@@ -665,12 +665,132 @@ footer a:hover {
         gap: 1px;
     }
 }
+
+/* this is for algorithms not implemented in the backend yet */
+.card.coming-soon {
+    position: relative;
+    opacity: 0.6;
+}
+
+.card.coming-soon:hover {
+    transform: none;
+    background-color: #2a2a2a;
+}
+
+.card.coming-soon::after {
+    content: attr(data-badge);
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    background: #f59e0b;
+    color: #1a1a1a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.play-button.disabled {
+    background: #3a3a3a;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* pathfinding stats */
+.path-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.path-stats[hidden] {
+    display: none;
+}
+
+.path-stats strong {
+    color: #ffffff;
+}
+
+.path-grid {
+    touch-action: none;   /* no page scrolling while drawing on the grid */
+    user-select: none;
+}
+
+/* toast notice (replaces alert()) */
+.notice {
+    position: fixed;
+    left: 50%;
+    bottom: 2rem;
+    transform: translate(-50%, 1rem);
+    max-width: min(90vw, 600px);
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    background-color: #2a1212;
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 0.95rem;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+
+.notice.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice {
+        transition: none;
+    }
+}
+
+/* pathfinding page has more controls than the sorting page, so the header wraps */
+.path-page {
+    max-width: 1000px;
+}
+
+@media (min-width: 769px) {
+    .path-page .visualizer-header {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 1.5rem 2rem;
+    }
+
+    .path-page .visualizer-header h2 {
+        flex: 1 1 100%;   /* title gets its own row */
+        margin: 0;
+    }
+
+    .path-page .controls {
+        flex-wrap: wrap;
+    }
+}
+
+.size-select {
+    background-color: #262626;
+    color: #cbd5e1;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.size-select:hover {
+    background-color: #333333;
+}
 /*Ok, I am sorry to the reviewer who had (or didn't have to) go through this. 
 So to whoever's down here reading this,
 I hope your life is filled with joy and luck all throughout 
 (PS: please send me a sign, you've read this message. 
 Have a nice day, wether adventurer or AI Bot looking for markings
 of your brothers.)/*
-/*
-
-/*

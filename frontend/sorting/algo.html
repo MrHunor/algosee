@@ -3,7 +3,7 @@
   LICENSE:GNU General Public License v3 (GPLv3)
 -->
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,7 +19,7 @@
         <!-- Left side: Title, Image, Play -->
         <div class="algo-left-column">
             <div class="algo-preview-box">
-                <span class="preview-text">Preview</span>
+                <span class="preview-text">Preview coming soon</span>
             </div>
             
             <a id="visualizer-link" href="#" class="play-button">
@@ -66,7 +66,7 @@
             </div>
         </div>
     </main>
-
+    <script src="../notify.js"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const algoKey = urlParams.get('algo') || 'bogo';
@@ -141,6 +141,13 @@
                 wikiUrl: "https://en.wikipedia.org/wiki/Introsort",
                 timeComplexity:"O(n log n)",
                 spaceComplexity:"O(log n)"
+            },
+            heap: {
+                name: "HeapSort",
+                description: "heapsort is an efficient, comparison-based sorting algorithm that reorganizes an input array into a heap (a data structure where each node is greater than its children) and then repeatedly removes the largest node from that heap, placing it at the end of the array in a similar manner to Selection sort.", 
+                wikiUrl: "https://en.wikipedia.org/wiki/Heapsort",
+                timeComplexity: "O(n log n)",
+                spaceComplexity: "O(1)"
             }
         };
 //Selection mode logic 
@@ -161,7 +168,7 @@
             const selectedAlgo2 = compareSelect.value;
             const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
             if (!selectedAlgo2) {
-                alert("Please choose an algorithm to compare");
+                showNotice("Please choose an algorithm to compare");
                 return;
             }
 
@@ -184,9 +191,21 @@
         wikiLinkElement.href = data.wikiUrl;
         wikiLinkElement.innerText = "Wikipedia";
 
+        // algorithms the backend doesn't implement yet -> no visualization
+        const COMING_SOON = ['miracle'];
+
+        function disableStartButton() {
+            const btn = document.getElementById('visualizer-link');
+            btn.removeAttribute('href');
+            btn.classList.add('disabled');
+            btn.setAttribute('aria-disabled', 'true');
+            btn.querySelector('span').innerText = 'coming soon';
+        }
+
         function updateVisualizerLink() {
-        const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
-        document.getElementById('visualizer-link').href = `../loading.html?dir=sorting&algo=${algoKey}&server=${selectedServer}`;
+            if (COMING_SOON.includes(algoKey)) { disableStartButton(); return; }
+            const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
+            document.getElementById('visualizer-link').href = `../loading.html?dir=sorting&algo=${algoKey}&server=${selectedServer}`;
         }
 
         document.querySelectorAll('input[name="server-target"]').forEach(input => {

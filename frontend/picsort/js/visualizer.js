@@ -9,7 +9,8 @@ const algoKey = urlParams.get('algo') || 'bubble';
 
 const backendBase = getBackendBase();
 
-// display names (config.js does not define these)
+// display names
+
 const imageAlgoNames = {
     bogo: "BogoSort",
     miracle: "MiracleSort",
@@ -18,6 +19,7 @@ const imageAlgoNames = {
     bubble: "BubbleSort",
     counting: "CountingSort",
     quick: "QuickSort",
+    heap: "HeapSort",
     cycle: "CycleSort",
     radix: "RadixSort",
     intro: "IntroSort"
@@ -70,7 +72,7 @@ function renderImageToCanvas(img) {
     targetCtx.drawImage(img, 0, 0, targetCanvas.width, targetCanvas.height);
 }
 
-// image upload
+// image upload handling
 imageUpload.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -85,7 +87,7 @@ imageUpload.addEventListener('change', (e) => {
     };
     img.onerror = () => {
         URL.revokeObjectURL(url);
-        alert("Could not load this file as an image.");
+        showNotice("Could not load this file as an image.");
     };
     img.src = url;
 });
@@ -119,7 +121,7 @@ stopBtn.addEventListener('click', () => {
 // start button (sends picture to server, collects the NDJSON stream, then animates)
 startBtn.addEventListener('click', async () => {
     if (!uploadedImage) {
-        alert("Please upload an image first!");
+        showNotice("Please upload an image first!");
         return;
     }
 
@@ -199,7 +201,7 @@ startBtn.addEventListener('click', async () => {
             // stopped by the user, nothing to report
         } else {
             console.error("Connection-Error:", error);
-            alert(error.message);
+            showNotice(error.message);
         }
     } finally {
         abortController = null;
@@ -211,7 +213,7 @@ startBtn.addEventListener('click', async () => {
     }
 });
 
-// ---------- collecting the stream ----------
+// ---------- stream handler+exlpaination ----------
 
 function newRun() {
     return {
@@ -244,7 +246,7 @@ function handleChunk(data, width, height) {
         renderPixels(workPixels, width, height);
     }
 
-    // timing (nanoseconds -> ms)
+    // timing (ns -> ms)
     if (data.TIME !== undefined) {
         document.getElementById('time-val').innerText = (data.TIME / 1_000_000).toFixed(2);
     }
@@ -313,7 +315,7 @@ function writePixel(pos, id) {
     workPixels.set(colorById.subarray(id * 4, id * 4 + 4), pos * 4);
 }
 
-// ---------- playback ----------
+// ---------- animation ----------
 
 function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));

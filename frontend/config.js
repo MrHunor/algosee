@@ -7,9 +7,7 @@ const LOCAL_BACKEND = 'http://localhost:8080';
 const REMOTE_BACKEND = 'https://algosee.onrender.com';
 
 /*
- * This config's objective is routing the visualization
- * depending on server-parameters (?server=local/remote)
- * and the switch in algo.html 
+ * This files goal is routing the arrays according to URL-Param. and Server-Param.
  */
 function getBackendBase() {
     const urlParams = new URLSearchParams(window.location.search);

@@ -3,8 +3,7 @@
  * LICENSE:GNU General Public License v3 (GPLv3)
  */
 
-//main.js will mainly be used for the backend-server communication (pinging for loading screen)
-//and other network-related stuff 
+//Just for Backend-Communication
 
 document.addEventListener('DOMContentLoaded', () => {
     const playButton = document.querySelector('.play-button'); 

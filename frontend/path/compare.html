@@ -1,0 +1,202 @@
+
+<!--
+ Copyright (C) 2026 MrHunor, siryanni
+ LICENSE: GNU General Public License v3 (GPLv3)
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">AlgoSee - Pathfinding Comparison</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="index.html" class="logo-link">
+            <h1 class="logo">AlgoSee - Pathfinding</h1>
+        </a>
+    </header>
+
+    <main class="visualizer-container path-page compare-main-container">
+
+        <!-- Comparison Header -->
+        <div class="visualizer-header">
+            <div>
+                <h2>Pathfinding Comparison</h2>
+                <p style="font-size: 0.9rem; color: #888;">
+                    Direct duel:
+                    <span id="algo1-name-label" style="color:#3b82f6; font-weight:600;">...</span>
+                    vs
+                    <span id="algo2-name-label" style="color:#3b82f6; font-weight:600;">...</span>
+                </p>
+            </div>
+
+            <div class="header-controls-group">
+
+                <!-- Speed Control -->
+                <div class="speed-control-box">
+                    <div class="speed-control-inner">
+                        <label for="speed-slider">
+                            spd: <span id="speed-val">200</span>ms
+                        </label>
+                        <input
+                            type="range"
+                            id="speed-slider"
+                            min="1"
+                            max="500"
+                            step="10"
+                            value="200"
+                            class="cursor-pointer"
+                        >
+                    </div>
+                </div>
+
+                <!-- Tool Selector -->
+                <div class="tool-selector tool-selector-box">
+                    <span class="tool-selector-label">Tool:</span>
+
+                    <button type="button"
+                            class="control-btn secondary tool-btn active"
+                            data-tool="wall">
+                        wall (-1)
+                    </button>
+
+                    <button type="button"
+                            class="control-btn secondary tool-btn"
+                            data-tool="cost-1">
+                        default (1)
+                    </button>
+
+                    <button type="button"
+                            class="control-btn secondary tool-btn"
+                            data-tool="cost-5">
+                        hard (5)
+                    </button>
+                </div>
+
+                <!-- Grid Size -->
+                <div class="tool-selector-box">
+                    <label for="size-select" class="tool-selector-label">
+                        Size:
+                    </label>
+
+                    <select id="size-select"
+                            class="size-select"
+                            autocomplete="off">
+                        <option value="9x15">small</option>
+                        <option value="15x25" selected>medium</option>
+                        <option value="21x35">large</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="controls">
+                <button id="start-btn" class="control-btn primary">
+                    start comparison
+                </button>
+
+                <button id="stop-btn"
+                        class="control-btn secondary"
+                        disabled>
+                    stop
+                </button>
+
+                <button id="reset-btn" class="control-btn secondary">
+                    reset grid
+                </button>
+
+                <button id="random-btn" class="control-btn secondary">
+                    random walls
+                </button>
+
+                <button id="maze-btn" class="control-btn secondary">
+                    maze
+                </button>
+            </div>
+        </div>
+
+        <!-- Shared Editable Grid -->
+        <section class="compare-setup-section">
+            <h3>Grid Setup</h3>
+            <p style="font-size: 0.85rem; color: #888;">
+                Configure your grid here. Both algorithms will use the same map.
+            </p>
+
+            <div id="path-grid" class="path-grid"></div>
+        </section>
+
+        <!-- Comparison Results -->
+        <section class="compare-grid">
+
+            <!-- Algorithm 1 -->
+            <div class="compare-pane">
+                <div class="compare-pane-header">
+                    <h3 id="algo1-title" class="sub-algo-title">
+                        Algorithm 1
+                    </h3>
+
+                    <span class="exec-time-badge">
+                        time: <span id="time-val-1">-</span> ms
+                    </span>
+                </div>
+
+                <div id="path-grid-1" class="path-grid compare-path-grid"></div>
+
+                <div class="path-stats">
+                    <span>
+                        Visited tiles:
+                        <strong id="visited-val-1">-</strong>
+                    </span>
+
+                    <span>
+                        Path length:
+                        <strong id="path-val-1">-</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Algorithm 2 -->
+            <div class="compare-pane">
+                <div class="compare-pane-header">
+                    <h3 id="algo2-title" class="sub-algo-title">
+                        Algorithm 2
+                    </h3>
+
+                    <span class="exec-time-badge">
+                        time: <span id="time-val-2">-</span> ms
+                    </span>
+                </div>
+
+                <div id="path-grid-2" class="path-grid compare-path-grid"></div>
+
+                <div class="path-stats">
+                    <span>
+                        Visited tiles:
+                        <strong id="visited-val-2">-</strong>
+                    </span>
+
+                    <span>
+                        Path length:
+                        <strong id="path-val-2">-</strong>
+                    </span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Messages -->
+        <p id="path-message" class="path-message" hidden></p>
+
+    </main>
+
+    <script src="../notify.js"></script>
+    <script src="../config.js"></script>
+    <script src="js/compare.js"></script>
+
+</body>
+</html>

@@ -4,7 +4,7 @@
 -->
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +20,7 @@
         <!-- Left side: Title, Image, Play -->
         <div class="algo-left-column">
             <div class="algo-preview-box">
-                <span class="preview-text">Preview</span>
+                <span class="preview-text">Preview coming soon</span>
             </div>
             
             <a id="visualizer-link" href="#" class="play-button">
@@ -29,6 +29,23 @@
                 </svg>
                 <span>start visualization</span>
             </a>
+
+            <!-- Comparison section -->
+            <div class="compare-section compare-box-layout">
+                <label for="compare-select" class="compare-label-text">
+                    compare with:
+                </label>
+
+                <select id="compare-select"
+                        class="compare-select-dropdown cursor-pointer">
+                    <!-- Dynamic options -->
+                </select>
+
+                <button id="compare-btn"
+                        class="play-button compare-action-btn">
+                    <span>Start Comparison</span>
+                </button>
+            </div>
 
             <h2 id="algo-name" class="algo-main-title">loading...</h2>
         </div>
@@ -57,7 +74,7 @@
             </div>
         </div>
     </main>
- 
+   <script src="../notify.js"></script>
    <script>
         const urlParams = new URLSearchParams(window.location.search);
         const algoKey = urlParams.get('algo') || 'bogo';
@@ -67,21 +84,21 @@
                 name: "Breadth first search",
                 description: "breadth-first search (BFS) is an algorithm for searching a tree data structure for a node that satisfies a given property. It starts at the tree root and explores all nodes at the present depth prior to moving on to the nodes at the next depth level. Extra memory, usually a queue, is needed to keep track of the child nodes that were encountered but not yet explored. ",
                 wikiUrl: "https://en.wikipedia.org/wiki/Breadth-first_search",
-                timeComplexity:"O(V+E); where V = number of Verticles (=nodes) and E = number of edges",
+                timeComplexity:"O(V+E); where V = number of vertices (=nodes) and E = number of edges",
                 spaceComplexity:"O(V)"
             },
             dfs: {
                 name: "Depth first search",
                 description: "depth-first search (DFS) is an algorithm for traversing or searching tree or graph data structures. The algorithm starts at the root node (selecting some arbitrary node as the root node in the case of a graph) and explores as far as possible along each branch before backtracking. Extra memory, usually a stack, is needed to keep track of the nodes discovered so far along a specified branch which helps in backtracking of the graph.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Depth-first_search",
-                timeComplexity:"O(V+E); where V = number of Verticles (=nodes) and E = number of edges",
+                timeComplexity:"O(V+E); where V = number of vertices (=nodes) and E = number of edges",
                 spaceComplexity:"O(V)"
             },
             dij: {
                 name: "Dijkstra",
                 description: "Dijkstra's algorithm finds the shortest path from a given source node to every other node.[7]: 196–206  It can be used to find the shortest path to a specific destination node, by terminating the algorithm after determining the shortest path to that node. For example, if the nodes of the graph represent cities, and the costs of edges represent the distances between pairs of cities connected by a direct road, then Dijkstra's algorithm can be used to find the shortest route between one city and all other cities.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
-                timeComplexity:"O(E log V); where V = number of Verticles (=nodes) and E = number of edges",
+                timeComplexity:"O(E log V); where V = number of vertices (=nodes) and E = number of edges",
                 spaceComplexity:"O(V)"
             },
             astar: {
@@ -102,38 +119,72 @@
                 name: "Greedy Best-First-Search",
                 description: "Best-first search is a class of search algorithms which explores a graph by expanding the most promising node chosen according to a specified rule.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Best-first_search",
-                timeComplexity:"",
-                spaceComplexity:""
+                timeComplexity:"O(E log V) with a priority queue, but the result is not guaranteed to be the shortest path; where V = number of vertices (=nodes) and E = number of edges",
+                spaceComplexity:"O(V)"
             },
             jps: {
                 name: "Jump point search",
                 description: "Jump point search (JPS) is an optimization to the A* search algorithm for uniform-cost grids. It reduces symmetries in the search procedure by means of graph pruning,[1] eliminating certain nodes in the grid based on assumptions that can be made about the current node's neighbors, as long as certain conditions relating to the grid are satisfied. As a result, the algorithm can consider long jumps along straight (horizontal, vertical and diagonal) lines in the grid, rather than the small steps from one grid position to the next that ordinary A* considers.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Jump_point_search",
-                timeComplexity:"",
-                spaceComplexity:""
+                timeComplexity:"Worst case like A*, but on uniform-cost grids it expands far fewer nodes because it skips symmetric paths; where V = number of vertices (=nodes) and E = number of edges",
+                spaceComplexity:"O(V)"
             },
             ds: {
                 name: "D*",
                 description: "D* and its variants have been widely used for mobile robot and autonomous vehicle navigation. Current systems are typically based on D* Lite rather than the original D* or Focused D*. In fact, even Stentz's lab uses D* Lite rather than D* in some implementations.[8] Such navigation systems include a prototype system tested on the Mars rovers Opportunity and Spirit and the navigation system of the winning entry in the DARPA Urban Challenge, both developed at Carnegie Mellon University.",
                 wikiUrl: "https://en.wikipedia.org/wiki/D*",
-                timeComplexity:"",
-                spaceComplexity:""
+                timeComplexity:"The first search is similar to A* (O(E log V)); when the map changes, only the affected nodes are recomputed, which is much faster than starting over; where V = number of vertices (=nodes) and E = number of edges",
+                spaceComplexity:"O(V)"
             },
             bf: {
                 name: "Bellman-Ford",
                 description: "The Bellman–Ford algorithm is an algorithm that computes shortest paths from a single source vertex to all of the other vertices in a weighted digraph.[1] It is slower than Dijkstra's algorithm for the same problem, but more versatile, as it is capable of handling graphs in which some of the edge weights are negative numbers. The algorithm was first proposed by Alfonso Shimbel (1955), but is instead named after Richard Bellman and Lester Ford Jr., who published it in 1958 and 1956, respectively.[3] Edward F. Moore also published a variation of the algorithm in 1959, and for this reason it is also sometimes called the Bellman–Ford–Moore algorithm.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm",
-                timeComplexity:"",
-                spaceComplexity:""
+                timeComplexity:"O(V * E); where V = number of vertices (=nodes) and E = number of edges",
+                spaceComplexity:"O(V)"
             },
             fw: {
                 name: "Floyd-Warshall",
                 description: "Floyd–Warshall algorithm (also known as Floyd's algorithm, the Roy–Warshall algorithm, the Roy–Floyd algorithm, or the WFI algorithm) is an algorithm for finding shortest paths in a directed weighted graph with positive or negative edge weights (but with no negative cycles).[1][2] A single execution of the algorithm will find the lengths (summed weights) of shortest paths between all pairs of vertices. Although it does not return details of the paths themselves, it is possible to reconstruct the paths with simple modifications to the algorithm. Versions of the algorithm can also be used for finding the transitive closure of a relation, or (in connection with the Schulze voting system) widest paths between all pairs of vertices in a weighted graph.",
                 wikiUrl: "https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm",
-                timeComplexity:"",
-                spaceComplexity:""
+                timeComplexity:"O(V^3); where V = number of vertices (=nodes)",
+                spaceComplexity:"O(V^2)"
             }
         };
+
+        
+// algorithms the backend doesn't implement yet -> no visualization
+        const COMING_SOON = ['jps', 'ds', 'fw'];
+
+        // Comparison mode logic
+        const compareSelect = document.getElementById('compare-select');
+        const compareBtn = document.getElementById('compare-btn');
+
+        for (const [key, algoData] of Object.entries(algoDatabase)) {
+            if (key !== algoKey && !COMING_SOON.includes(key)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.innerText = algoData.name;
+                compareSelect.appendChild(option);
+            }
+        }
+
+        compareBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+
+            const selectedAlgo2 = compareSelect.value;
+            const selectedServer = document.querySelector(
+                'input[name="server-target"]:checked'
+            ).value;
+
+            if (!selectedAlgo2) {
+                showNotice("Please choose an algorithm to compare");
+                return;
+            }
+
+            window.location.href =
+                `compare.html?algo1=${algoKey}&algo2=${selectedAlgo2}&server=${selectedServer}`;
+        });
 
         const data = algoDatabase[algoKey] || {
             name: "unknown algorithm",
@@ -151,9 +202,21 @@
         wikiLinkElement.href = data.wikiUrl;
         wikiLinkElement.innerText = "Wikipedia";
 
+
+        
+
+        function disableStartButton() {
+            const btn = document.getElementById('visualizer-link');
+            btn.removeAttribute('href');
+            btn.classList.add('disabled');
+            btn.setAttribute('aria-disabled', 'true');
+            btn.querySelector('span').innerText = 'coming soon';
+        }
+
         function updateVisualizerLink() {
-        const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
-        document.getElementById('visualizer-link').href = `../loading.html?dir=path&algo=${algoKey}&server=${selectedServer}`;
+            if (COMING_SOON.includes(algoKey)) { disableStartButton(); return; }
+            const selectedServer = document.querySelector('input[name="server-target"]:checked').value;
+            document.getElementById('visualizer-link').href = `../loading.html?dir=path&algo=${algoKey}&server=${selectedServer}`;
         }
 
         document.querySelectorAll('input[name="server-target"]').forEach(input => {

@@ -87,6 +87,9 @@ std::vector<std::pair<int, int>> Bellman_Ford(const MapInt &map,
                         continue;
                     }
 
+                    if (map[nY][nX] == -1)
+                        continue; // this tile is blocked, skip
+
                     if (checkAndUpdateTile(map, d, nX, nY, searchX, searchY))
                     {
                         parent[nY][nX] = {searchY, searchX};
@@ -222,3 +225,4 @@ std::vector<int> Bellman_Ford(const GraphWeighted &graph, int start, int goal,
 
     return path;
 }
+```[cite: 3]

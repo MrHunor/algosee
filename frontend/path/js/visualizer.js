@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // tile values sent to the backend (matches the tool buttons):
-    // -1 = wall, 1 = default, 5 = hard. 0 is NOT allowed for A*.
+    // -1 = wall, 1 = default, 5 = hard. (0 is NOT allowed for A*)
     // Unweighted algos get the same map, backend treats -1 as blocked.
     const TILE_WALL = -1;
     const TILE_DEFAULT = 1;
@@ -66,9 +66,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (messageBox) messageBox.hidden = true;
     }
 
+        const statsBox = document.getElementById('path-stats');
+
+    function showStats(timeNs, visited, pathLength) {
+        if (!statsBox) return;
+        document.getElementById('stat-time').innerText =
+            timeNs !== undefined ? `${(timeNs / 1_000_000).toFixed(2)} ms` : '–';
+        document.getElementById('stat-visited').innerText = visited;
+        document.getElementById('stat-path').innerText = pathLength > 0 ? pathLength : 'none';
+        statsBox.hidden = false;
+    }
+
+    function hideStats() {
+        if (statsBox) statsBox.hidden = true;
+    }
+
     let animationSpeed = 200;
     let isCancelled = false;
-    let currentTool = 'wall'; // 'wall', 'cost-1', 'cost-5' 
+    let currentTool = 'wall'; //see "TILE_..."!
 
     // 3.tool selct listener
     document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -79,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. web audio api 
+    // 4. web audio stuffies
     let audioCtx = null;
     function playTone(frequency) {
         if (!audioCtx) {
@@ -113,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 7.grid config and generation 
-    const ROWS = 15;
-    const COLS = 25;
+    let ROWS = 15;
+    let COLS = 25;
     let grid = [];
     let startPos = { r: 7, c: 4 };
     let goalPos = { r: 7, c: 20 };
@@ -140,23 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     cell.classList.add('goal');
                 }
 
-                                cell.addEventListener('mousedown', () => {
-                    isMouseDown = true;
-
-                    // grab start/goal instead of drawing (not while an algorithm is running)
-                    if (startBtn && !startBtn.disabled) {
-                        if (r === startPos.r && c === startPos.c) { dragging = 'start'; clearVisualization(); return; }
-                        if (r === goalPos.r && c === goalPos.c) { dragging = 'goal'; clearVisualization(); return; }
-                    }
-                    handleCellInteraction(r, c);
-                });
-
-                cell.addEventListener('mouseover', () => {
-                    if (!isMouseDown) return;
-                    if (dragging) moveMarker(dragging, r, c);
-                    else handleCellInteraction(r, c);
-                });
-
                 container.appendChild(cell);
                 currentRow.push(TILE_DEFAULT);
             }
@@ -164,10 +162,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-        document.addEventListener('mouseup', () => {
+            // finds the grid cell under the pointer (also works for touch dragging)
+    function cellFromEvent(e) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (!el || !el.classList.contains('grid-cell')) return null;
+        return { r: parseInt(el.dataset.row), c: parseInt(el.dataset.col) };
+    }
+
+    if (container) {
+        container.addEventListener('pointerdown', (e) => {
+            const pos = cellFromEvent(e);
+            if (!pos) return;
+            e.preventDefault();
+            isMouseDown = true;
+            const { r, c } = pos;
+
+            // grab start/goal instead of drawing (never while an algorithm is running)
+            if (startBtn && !startBtn.disabled) {
+                if (r === startPos.r && c === startPos.c) { dragging = 'start'; clearVisualization(); return; }
+                if (r === goalPos.r && c === goalPos.c) { dragging = 'goal'; clearVisualization(); return; }
+            }
+            handleCellInteraction(r, c);
+        });
+
+        container.addEventListener('pointermove', (e) => {
+            if (!isMouseDown) return;
+            const pos = cellFromEvent(e);
+            if (!pos) return;
+            if (dragging) moveMarker(dragging, pos.r, pos.c);
+            else handleCellInteraction(pos.r, pos.c);
+        });
+    }
+
+    function stopDrawing() {
         isMouseDown = false;
         dragging = null;
-    });
+    }
+    document.addEventListener('pointerup', stopDrawing);
+    document.addEventListener('pointercancel', stopDrawing);
 
     // moves the start or goal marker to another tile
     function moveMarker(type, r, c) {
@@ -199,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!cell) return;
 
         cell.classList.remove('wall', 'cost-5');
-
+        //Again, for Wall Handling, see "TILE_..."
         if (currentTool === 'wall') {
         cell.classList.add('wall');
         grid[r][c] = TILE_WALL;
@@ -215,6 +247,124 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (resetBtn) {
         resetBtn.addEventListener('click', generateGrid);
+    }
+
+        // ---------- random walls & maze ----------
+    const randomBtn = document.getElementById('random-btn');
+    const mazeBtn = document.getElementById('maze-btn');
+
+    function isMarker(r, c) {
+        return (r === startPos.r && c === startPos.c) || (r === goalPos.r && c === goalPos.c);
+    }
+
+    // sets one tile (wall or passable) including its colour
+    function setTile(r, c, value) {
+        const cell = document.querySelector(`[data-row='${r}'][data-col='${c}']`);
+        if (!cell) return;
+        cell.classList.remove('wall', 'cost-5', 'visited', 'path');
+        if (value === TILE_WALL) cell.classList.add('wall');
+        grid[r][c] = value;
+    }
+
+    function generateRandomWalls() {
+        if (startBtn && startBtn.disabled) return;   // not while an algorithm is running
+        hideMessage();
+        hideStats();
+        generateGrid();
+
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!isMarker(r, c) && Math.random() < 0.25) setTile(r, c, TILE_WALL);
+            }
+        }
+    }
+
+    function generateMaze() {
+        if (startBtn && startBtn.disabled) return;   // not while an algorithm is running
+        hideMessage();
+        hideStats();
+
+        // a maze only has passages on odd rows/columns, so move start and goal onto them
+        const snap = v => (v % 2 === 1 ? v : Math.max(v - 1, 1));
+        startPos.r = snap(startPos.r);
+        startPos.c = snap(startPos.c);
+        goalPos.r = snap(goalPos.r);
+        goalPos.c = snap(goalPos.c);
+        if (startPos.r === goalPos.r && startPos.c === goalPos.c) {
+            startPos.r = 1;
+            startPos.c = 1;
+            goalPos.r = ROWS - 2;
+            goalPos.c = COLS - 2;
+        }
+
+        generateGrid();
+
+        // 1. everything is a wall
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!isMarker(r, c)) setTile(r, c, TILE_WALL);
+            }
+        }
+
+        // 2. carve passages (randomized depth-first search, starting at the start tile)
+        const seen = new Set([`${startPos.r},${startPos.c}`]);
+        const stack = [[startPos.r, startPos.c]];
+        const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+
+        while (stack.length > 0) {
+            const [r, c] = stack[stack.length - 1];
+            const options = dirs
+                .map(([dr, dc]) => [r + dr, c + dc, dr / 2, dc / 2])
+                .filter(([nr, nc]) => nr >= 1 && nr <= ROWS - 2 && nc >= 1 && nc <= COLS - 2 && !seen.has(`${nr},${nc}`));
+
+            if (options.length === 0) { stack.pop(); continue; }
+
+            const [nr, nc, hr, hc] = options[Math.floor(Math.random() * options.length)];
+            setTile(r + hr, c + hc, TILE_DEFAULT);   // the wall between the two cells
+            setTile(nr, nc, TILE_DEFAULT);
+            seen.add(`${nr},${nc}`);
+            stack.push([nr, nc]);
+        }
+
+        // 3. open a few extra walls, so there are loops and several possible routes
+        for (let r = 1; r < ROWS - 1; r++) {
+            for (let c = 1; c < COLS - 1; c++) {
+                const betweenPassages = (r % 2) !== (c % 2);
+                if (betweenPassages && grid[r][c] === TILE_WALL && Math.random() < 0.08) {
+                    setTile(r, c, TILE_DEFAULT);
+                }
+            }
+        }
+    }
+    if (randomBtn) randomBtn.addEventListener('click', generateRandomWalls);
+    if (mazeBtn) mazeBtn.addEventListener('click', generateMaze);
+
+        // ---------- grid size ----------
+    const sizeSelect = document.getElementById('size-select');
+    let currentSize = '15x25';
+
+    if (sizeSelect) {
+        sizeSelect.value = currentSize;   // browsers sometimes remember the old choice on reload
+
+        sizeSelect.addEventListener('change', () => {
+            if (startBtn && startBtn.disabled) {   // not while an algorithm is running
+                sizeSelect.value = currentSize;
+                return;
+            }
+            const [rows, cols] = sizeSelect.value.split('x').map(Number);
+            currentSize = sizeSelect.value;
+            ROWS = rows;
+            COLS = cols;
+
+            // start and goal go back to the middle row
+            startPos.r = goalPos.r = Math.floor(ROWS / 2);
+            startPos.c = 4;
+            goalPos.c = COLS - 5;
+
+            hideMessage();
+            hideStats();
+            generateGrid();
+        });
     }
 
     // instantly generate grid
@@ -234,6 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isCancelled = false;
             clearVisualization();
             hideMessage();
+            hideStats();
             const payload = {
                 MAP: grid,
                 START: [startPos.c, startPos.r],
@@ -251,16 +402,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 const responseText = await response.text();
 
                 if (!response.ok) {
-                let msg = responseText;
-                try { const parsed = JSON.parse(responseText); if (typeof parsed === 'string') msg = parsed; } catch (_) {}
-                throw new Error(msg || `Server-Fehler: ${response.status}`);
+                    let msg = responseText;
+                    try {
+                        const parsed = JSON.parse(responseText);
+                        if (typeof parsed === 'string') {
+                            msg = parsed;
+                        } else if (parsed && parsed.ERROR) {
+                            // keep only the actual message, drop timestamp/file/line info
+                            msg = parsed.ERROR.split('Threw an exception:').pop().trim();
+                        }
+                    } catch (_) {}
+                    throw new Error(msg || `Server error: ${response.status}`);
                 }
 
                 const data = JSON.parse(responseText);
 
-                if (data.TIME !== undefined) {
-                    const timeMs = (data.TIME / 1_000_000).toFixed(2);
-                    console.log(`Pathfinding time: ${timeMs} ms`);
+                const exploredCount = getExploredCells(data).length;
+                const pathLength = data.PATH ? data.PATH.length : 0;
+                showStats(data.TIME, exploredCount, pathLength);
+
+                if (pathLength === 0) {
+                    showMessage('No path found.');
                 }
 
                 if (data.PATH) {
@@ -318,8 +480,8 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let a = 0; a < source.length; a++) {
             for (let b = 0; b < source[a].length; b++) {
                 const value = source[a][b];
-                                // unexplored = -1 (BFS/DFS/BiBFS), INT_MAX = 2147483647 (main backend)
-                // or uint64 max ~1.8e19 (development backend)
+                                // unexplored = -1 (BFS/DFS/BiBFS), INT_MAX = 2147483647 see src)
+                // or uint64 max ~1.8e19 (see src)
                 if (value < 0 || value >= 2147483647) continue;
                 cells.push({ r: transposed ? b : a, c: transposed ? a : b, order: value });
             }
@@ -328,7 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return cells;
     }
 
-    // colours explored tiles one by one (before the path is drawn)
+    // colours explored tiles one by one (before the path is drawn) 
     async function visualizeExploration(data) {
         const cells = getExploredCells(data);
         const delay = Math.max(2, animationSpeed / 10);

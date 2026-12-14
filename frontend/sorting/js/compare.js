@@ -69,12 +69,12 @@ function playTone(frequency) {
 }
 // --------------------
 
-// BogoSort Limit
+// BogoSort Limiting 
 if (algoKey1 === 'bogo' || algoKey2 === 'bogo') {
-    arraySize = 10;
+    arraySize = 8;
     if (sizeSlider) {
-        sizeSlider.max = 10;
-        sizeSlider.value = 10;
+        sizeSlider.max = 8;
+        sizeSlider.value = 8;
     }
 }
 
@@ -203,7 +203,7 @@ async function fetchSortData(algoKey, values) {
 // startbutton logic (send both req parallel)
 startBtn.addEventListener('click', async () => {
     if ((algoKey1 === 'bogo' || algoKey2 === 'bogo') && baseArray.length > 10) {
-        alert("Bogo is capped at 10 Arrays in comparison mode!");
+        showNotice("Bogo is capped at 10 Arrays in comparison mode!");
         return;
     }
 
@@ -239,7 +239,7 @@ startBtn.addEventListener('click', async () => {
 
     } catch (error) {
         console.error("Connectionerror:", error);
-        alert(`Error while connecting to backend: ${error.message}`);
+        showNotice(`Error while connecting to backend: ${error.message}`);
     } finally {
         startBtn.disabled = false;
         resetBtn.disabled = false;
